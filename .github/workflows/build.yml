@@ -1,4 +1,4 @@
-name: Build CubeShift
+name: Build CubeShift 1.20.1
 
 on:
   push:
@@ -6,22 +6,55 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
-      - name: Build
-        run: chmod +x ./gradlew && ./gradlew --no-daemon build
-      - name: Upload build outputs
-        if: always()
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      # Do not publish a misleading empty mod JAR. The upstream Java sources
+      # must be present before Gradle is allowed to package this project.
+      - name: Verify required port source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(
+            src/main/java/app/blockmap/cubeshift/Cubeshift.java
+            src/client/java/app/blockmap/cubeshift/client/CubeshiftClient.java
+          )
+          missing=0
+          for file in "${required[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error file=$file::Required migrated source file is missing."
+              missing=1
+            fi
+          done
+          if [[ "$missing" -ne 0 ]]; then
+            echo "Port build blocked: Java entrypoints have not yet been migrated into this branch."
+            exit 1
+          fi
+
+      - name: Build mod
+        run: gradle --no-daemon clean build
+
+      - name: Upload verified JAR
         uses: actions/upload-artifact@v4
         with:
-          name: cubeshift-build
-          path: build/libs/*.jar
-          if-no-files-found: warn
+          name: cubeshift-minecraft-1.20.1
+          path: build/libs/*mc1.20.1*.jar
+          if-no-files-found: error

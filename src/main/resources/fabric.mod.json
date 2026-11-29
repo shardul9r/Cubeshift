@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "cubeshift",
+  "version": "${version}",
+  "name": "Cubeshift",
+  "description": "Your body is made of cubes, in your skin and armour colours. Jump into water and they rebuild you as a boat, your arms the oars; reach the shore and you walk out again. Fall hard and you burst into a pile that builds you up again. Crouch still with a block in hand to hide as that block. Made by BlockMap.",
+  "authors": ["Nikandr Software Limited"],
+  "contact": {"homepage": "https://blockmap.app"},
+  "license": "MIT",
+  "icon": "assets/cubeshift/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["app.blockmap.cubeshift.Cubeshift"],
+    "client": ["app.blockmap.cubeshift.client.CubeshiftClient"]
+  },
+  "mixins": [
+    {"config": "cubeshift.client.mixins.json", "environment": "client"}
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

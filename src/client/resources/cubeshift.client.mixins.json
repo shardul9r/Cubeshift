@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "app.blockmap.cubeshift.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "AvatarRendererMixin",
+    "CameraMixin",
+    "ClientPacketListenerMixin",
+    "FirstPersonHandsMixin",
+    "HumanoidArmorLayerMixin",
+    "LivingEntityRendererMixin",
+    "ModelPartAccessor"
+  ],
+  "injectors": {"defaultRequire": 1}
+}
